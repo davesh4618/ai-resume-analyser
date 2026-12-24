@@ -26,8 +26,8 @@ export default function Home() {
 
 <section className="main-section py-16-">
   <div className="page-heading">
-  <h1>Track your application & resume rating</h1>
-    <h2> Review your submission and check ai-powered feedback</h2>
+  <h1>Track your application & resume rating....</h1>
+    <h2> Review your submission and check ai-powered feedback </h2>
   </div>
 
     {resumes.length > 0 && (
