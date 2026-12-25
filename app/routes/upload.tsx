@@ -1,8 +1,15 @@
 import React, {type FormEvent, useState} from 'react';
 import Navbar from "~/Component/Navbar";
 import Fileuploder from "~/Component/Fileuploder";
+import * as fs from "node:fs";
+import {usePuterStore} from "~/Lib/Puter";
+import {useNavigate} from "react-router";
+import {convertPdfToImage} from "~/Lib/pdftoimg";
+import {generateUUID} from "~/Lib/utils";
 
 const Upload = () => {
+    const {auth , fs , ai ,isLoading ,kv}= usePuterStore()
+    const navigate = useNavigate();
     const [ isProcessing , setisProcessing]= useState(false)
     const [statustext, setStatustext] = useState("");
    const [file ,setFile] = useState<File | null>(null)
@@ -10,8 +17,32 @@ const Upload = () => {
        setFile(file);
 
     }
-    const handleSubmit =(e:FormEvent<HTMLFormElement>) => {
+    const handleAnalyze = async ({CompanyName ,jobTitle ,jobdescription ,file}:{CompanyName:string,jobTitle:string,jobdescription:string,file:File})=>{
+            setisProcessing(true);
+            setStatustext('uploading file...');
+            const Uploadfile = await fs.upload([file])
+            if(!Uploadfile) return setStatustext("error failed to upload file")
+            setStatustext("uploading file...");
+            const imagefile = await convertPdfToImage(file)
+            if(!imagefile.file) return setStatustext("error failed to convert pdf to image")
+            setStatustext("uploading file...");
+            const UploadImg =await fs.upload([imagefile.file])
+        if(!UploadImg) return setStatustext("error failed to upload image")
+        setStatustext("preparing  file...");
+        const uuid = generateUUID();
 
+    }
+
+    const handleSubmit =(e:FormEvent<HTMLFormElement>) => {
+            e.preventDefault();
+            const form = e.currentTarget.closest("form");
+            if (!form) return;
+            const formdata = new FormData(form);
+        const CompanyName = formdata.get("company-name") as string;
+        const jobTitle = formdata.get("Job-title") as string;
+        const jobdescription = formdata.get("job-description") as string;
+       if(!file) return;
+       handleAnalyze({CompanyName,jobTitle,jobdescription,file})
     }
     return (
 
@@ -41,12 +72,12 @@ const Upload = () => {
                                     <input type="text" name="company-name" placeholder="Company Name" id="company-name" />
                                 </div>
                             <div className="form-div">
-                                <label htmlFor="Job Title"> Company Name</label>
-                                <input type="text" name="Job Title" placeholder="Job Title" id="Job Title" />
+                                <label htmlFor="Job Title">Job Title</label>
+                                <input type="text" name="Job-title" placeholder="Job Title" id="Job Title" />
                             </div>
                             <div className="form-div">
                                 <label htmlFor="Job Description"> Job Description</label>
-                                <textarea rows={5} name="Job Description" placeholder="Job Description" id="Job Description" />
+                                <textarea rows={5} name="job-description" placeholder="Job Description" id="Job Description" />
                             </div>
                             <div className="form-div">
                                 <label htmlFor="uploader"> Upload Resume</label>
