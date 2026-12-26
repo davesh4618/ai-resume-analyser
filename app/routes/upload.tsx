@@ -1,11 +1,13 @@
 import React, {type FormEvent, useState} from 'react';
 import Navbar from "~/Component/Navbar";
 import Fileuploder from "~/Component/Fileuploder";
-import * as fs from "node:fs";
+
 import {usePuterStore} from "~/Lib/Puter";
 import {useNavigate} from "react-router";
 import {convertPdfToImage} from "~/Lib/pdftoimg";
 import {generateUUID} from "~/Lib/utils";
+
+import {prepareInstructions} from "~/Constant";
 
 const Upload = () => {
     const {auth , fs , ai ,isLoading ,kv}= usePuterStore()
@@ -22,15 +24,41 @@ const Upload = () => {
             setStatustext('uploading file...');
             const Uploadfile = await fs.upload([file])
             if(!Uploadfile) return setStatustext("error failed to upload file")
-            setStatustext("uploading file...");
+            setStatustext("converting PDF to image....");
             const imagefile = await convertPdfToImage(file)
             if(!imagefile.file) return setStatustext("error failed to convert pdf to image")
-            setStatustext("uploading file...");
+
+        if (!imagefile.file) {
+            console.error("convert error:", imagefile.error);
+            return setStatustext(`error: ${imagefile.error}`);
+        }
+            setStatustext("uploading image...");
             const UploadImg =await fs.upload([imagefile.file])
         if(!UploadImg) return setStatustext("error failed to upload image")
         setStatustext("preparing  file...");
         const uuid = generateUUID();
+         const data ={
+             id:uuid,
+             resumepath :Uploadfile.path,
+             imagepath :UploadImg.path,
+             CompanyName,jobdescription,jobTitle,
+             feedback: "",
+         }
+        await kv.set (`resume :${uuid}`, JSON.stringify(data))
+        setStatustext("analyzing file...");
+         const feedback= await ai.feedback(
+             Uploadfile.path,
+             prepareInstructions({jobdescription,jobTitle})
+         )
+        if(!feedback) return setStatustext("error failed to upload feedback")
 
+        const feedbacktext = typeof  feedback.message.content === "string"
+            ? feedback.message.content
+            : feedback.message.content[0];
+        data.feedback =JSON.parse(feedbacktext)
+        await kv.set(`resume :${uuid}`, JSON.stringify(data))
+        setStatustext("uploading file...");
+        console.log(data);
     }
 
     const handleSubmit =(e:FormEvent<HTMLFormElement>) => {
