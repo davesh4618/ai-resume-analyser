@@ -151,3 +151,9 @@ form {
   }
 }
 
+
+@theme {
+  --color-badge-green: #d5faf1;
+  --color-badge-yellow: #fceed8;
+  --color-badge-red: #f9e3e2;
+}
