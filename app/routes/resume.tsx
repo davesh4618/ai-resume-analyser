@@ -12,6 +12,7 @@ import Detail from "~/Component/Detail";
 
 const Resume = () => {
 
+
     const {auth ,isLoading ,kv ,fs } = usePuterStore()
     const {id} =useParams()
     const [imageUrl,setImageUrl]=useState('')

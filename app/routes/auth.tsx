@@ -10,7 +10,7 @@ import {replace, useLocation, useNavigate} from "react-router";
 const Auth = () => {
     const {isLoading ,auth } = usePuterStore()
     const location = useLocation()
-    const next =location.search.split("next=")[1]
+    const next =location.search.split("next=")[1] || "/"
     const navigate = useNavigate();
     useEffect(()=>{
             if (auth.isAuthenticated) navigate(next )

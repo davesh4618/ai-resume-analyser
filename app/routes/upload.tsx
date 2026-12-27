@@ -19,7 +19,7 @@ const Upload = () => {
        setFile(file);
 
     }
-    const handleAnalyze = async ({CompanyName ,jobTitle ,jobdescription ,file}:{CompanyName:string,jobTitle:string,jobdescription:string,file:File})=>{
+    const handleAnalyze = async ({companyName ,jobTitle ,jobDescription ,file}:{companyName:string,jobTitle:string,jobDescription:string,file:File})=>{
             setisProcessing(true);
             setStatustext('uploading file...');
             const Uploadfile = await fs.upload([file])
@@ -39,9 +39,9 @@ const Upload = () => {
         const uuid = generateUUID();
          const data ={
              id:uuid,
-             resumepath :Uploadfile.path,
-             imagepath :UploadImg.path,
-             CompanyName,jobdescription,jobTitle,
+             resumePath :Uploadfile.path,
+             imagePath :UploadImg.path,
+             companyName,jobDescription,jobTitle,
              feedback: "",
          }
          await kv.set(`resume:${uuid}`, JSON.stringify(data));
@@ -49,7 +49,7 @@ const Upload = () => {
         setStatustext("analyzing file...");
          const feedback= await ai.feedback(
              Uploadfile.path,
-             prepareInstructions({jobdescription,jobTitle})
+             prepareInstructions({jobDescription,jobTitle})
          )
         if(!feedback) return setStatustext("error failed to upload feedback")
 
@@ -70,11 +70,11 @@ const Upload = () => {
             const form = e.currentTarget.closest("form");
             if (!form) return;
             const formdata = new FormData(form);
-        const CompanyName = formdata.get("company-name") as string;
+        const companyName = formdata.get("company-name") as string;
         const jobTitle = formdata.get("Job-title") as string;
-        const jobdescription = formdata.get("job-description") as string;
+        const jobDescription = formdata.get("job-description") as string;
        if(!file) return;
-       handleAnalyze({CompanyName,jobTitle,jobdescription,file})
+       handleAnalyze({companyName,jobTitle,jobDescription,file})
     }
     return (
 
