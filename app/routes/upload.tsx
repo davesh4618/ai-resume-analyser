@@ -44,7 +44,8 @@ const Upload = () => {
              CompanyName,jobdescription,jobTitle,
              feedback: "",
          }
-        await kv.set (`resume :${uuid}`, JSON.stringify(data))
+         await kv.set(`resume:${uuid}`, JSON.stringify(data));
+
         setStatustext("analyzing file...");
          const feedback= await ai.feedback(
              Uploadfile.path,
@@ -56,11 +57,13 @@ const Upload = () => {
             ? feedback.message.content
             : feedback.message.content[0];
         data.feedback =JSON.parse(feedbacktext)
-        await kv.set(`resume :${uuid}`, JSON.stringify(data))
+        await kv.set(`resume:${uuid}`, JSON.stringify(data))
         setStatustext("uploading file...");
         console.log(data);
         navigate(`/resume/${uuid}`)
     }
+
+
 
     const handleSubmit =(e:FormEvent<HTMLFormElement>) => {
             e.preventDefault();
