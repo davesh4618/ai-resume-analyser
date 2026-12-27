@@ -5,7 +5,7 @@ export const meta =()=>([
     {name :'discription', content: 'log into your account'},
 ])
 import React, {useEffect} from 'react';
-import {useLocation, useNavigate} from "react-router";
+import {replace, useLocation, useNavigate} from "react-router";
 
 const Auth = () => {
     const {isLoading ,auth } = usePuterStore()
@@ -13,7 +13,7 @@ const Auth = () => {
     const next =location.search.split("next=")[1]
     const navigate = useNavigate();
     useEffect(()=>{
-            if (auth.isAuthenticated) navigate(next)
+            if (auth.isAuthenticated) navigate(next )
     },[auth.isAuthenticated ,next])
     return (
         <main className={`bg-[url('/images/bg-main.svg')] bg-cover min-h-screen  flex items-center justify-center`}>
