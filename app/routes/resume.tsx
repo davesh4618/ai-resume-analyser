@@ -21,34 +21,42 @@ const Resume = () => {
     const navigate=useNavigate();
 
     useEffect(()=>{
-        if (!isLoading && !auth.isAuthenticated) navigate(`/auth?next=resume/${id}`)
+        if (!isLoading && !auth.isAuthenticated) navigate(`/auth?next=/resume/${id}`)
     },[isLoading])
 
     useEffect(()=>{
-        const loadresume = async ()=>{
-            const resume = await kv.get(`resume:${id}`);
+        if (isLoading) return
+
+        const readFile = async (path: string | undefined) => {
+            console.log("reading:", path)
+            if (!path) return
+            try {
+                return await fs.read(path)
+            } catch (err) {
+                console.error("read failed:", path, JSON.stringify(err))
+            }
+        }
+
+        const loadResume = async ()=>{
+            const resume = await kv.get(`resume:${id}`)
             if(!resume) return
 
             const data = JSON.parse(resume)
-            console.log("loaded data:", data);
+            console.log("saved record:", JSON.stringify(data, ["id", "resumepath", "imagepath", "resumePath", "imagePath"]))
+            setFeedback(data.feedback || null)
 
-            const resumeBlob = await fs.read(data.resumepath)
-            if(!resumeBlob) return
+            const resumeBlob = await readFile(data.resumePath || data.resumepath)
+            if (resumeBlob) {
+                const pdfBlob = new Blob([resumeBlob], {type: "application/pdf"})
+                setResumeurl(URL.createObjectURL(pdfBlob))
+            }
 
-            const pdfBlob =new Blob([resumeBlob],{type: "application/pdf"})
-            const  resumeUrl = URL.createObjectURL(pdfBlob);
-            setResumeurl(resumeUrl)
-
-            const imageBlob = await fs.read(data.imagepath)
-            if (!imageBlob) return
-            const imageUrl = URL.createObjectURL(imageBlob);
-            setImageUrl(imageUrl)
-
-            setFeedback(data.feedback)
-
+            const imageBlob = await readFile(data.imagePath || data.imagepath)
+            if (imageBlob) setImageUrl(URL.createObjectURL(imageBlob))
         }
-            loadresume()
-    },[id ,isLoading])
+
+        loadResume()
+    },[id, isLoading])
     return (
         <div>
             <main className="!pt-0">
